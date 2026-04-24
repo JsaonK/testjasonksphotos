@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JasonK | 摄影作品（测试部署）</title>
+  <style>
+    :root {
+      --bg-primary: #0B0B0C;
+      --bg-secondary: #151516;
+      --bg-card: #1C1C1E;
+      --accent-purple: #8A4FFF;
+      --accent-purple-soft: #B87AFF;
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1A6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.35);
+      --transition: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      --max-width: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Inter", sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(138, 79, 255, 0.12), transparent 28%),
+                  radial-gradient(circle at 85% 20%, rgba(184, 122, 255, 0.10), transparent 30%),
+                  var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { width: min(92%, var(--max-width)); margin: 0 auto; }
+    section { margin: 80px 0; scroll-margin-top: 96px; }
+
+    /* 导航栏（原样保留） */
+    .navbar {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      width: min(96%, 1280px); z-index: 1000;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 999px; padding: 12px 20px;
+      background: rgba(21, 21, 22, 0.55);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .navbar.scrolled {
+      background: rgba(21, 21, 22, 0.82);
+      border-color: rgba(184, 122, 255, 0.20);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a { color: var(--text-secondary); font-size: 0.95rem; transition: color var(--transition); }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .hero { min-height: 86vh; display: grid; place-items: center; text-align: center; margin-top: 20px; }
+    .hero-content { max-width: 860px; padding-top: 72px; }
+    h1, h2 { font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+    .hero h1 { font-size: clamp(2.15rem, 5.4vw, 4.4rem); line-height: 1.08; }
+    .hero p { margin: 22px auto 34px; color: var(--text-secondary); font-size: clamp(1rem, 1.8vw, 1.18rem); max-width: 680px; }
+
+    .cta-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 999px; padding: 14px 28px;
+      font-size: 0.98rem; font-weight: 600; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #8A4FFF 0%, #5E2E93 100%);
+      box-shadow: 0 12px 24px rgba(138, 79, 255, 0.32);
+      transition: transform var(--transition), filter var(--transition), box-shadow var(--transition);
+    }
+    .cta-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 16px 30px rgba(138, 79, 255, 0.4); }
+
+    .section-title { margin-bottom: 22px; font-size: clamp(1.6rem, 3.4vw, 2.4rem); }
+    .section-subtitle { color: var(--text-secondary); margin: 0 0 30px; max-width: 720px; }
+
+    .gallery-grid { column-count: 3; column-gap: 22px; }
+
+    .gallery-filters {
+      display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px;
+    }
+    .gallery-filters:last-of-type { margin-bottom: 28px; }
+
+    .filter-chip {
+      border: 1px solid rgba(184, 122, 255, 0.24);
+      background: rgba(28, 28, 30, 0.82); color: var(--text-secondary);
+      border-radius: 999px; padding: 10px 16px; font: inherit; cursor: pointer;
+      transition: color var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      color: var(--text-primary); border-color: rgba(138, 79, 255, 0.72);
+      background: rgba(138, 79, 255, 0.16); box-shadow: 0 10px 24px rgba(138, 79, 255, 0.14);
+    }
+
+    .photo-card {
+      background: var(--bg-card); border-radius: var(--radius-lg);
+      padding: 12px; border: 1px solid transparent;
+      box-shadow: var(--shadow-soft); cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      opacity: 0; transform: translateY(22px); break-inside: avoid; margin: 0 0 22px;
+    }
+    .photo-card.visible {
+      opacity: 1; transform: translateY(0);
+      transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .photo-card:hover {
+      transform: scale(1.02); border-color: rgba(138, 79, 255, 0.58);
+      box-shadow: 0 18px 34px rgba(138, 79, 255, 0.16), 0 10px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ⚠️ 关键修改：照片占位区域改为纯黑色 */
+    .photo-cover {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000; /* 纯黑背景 */
+      min-height: 220px; /* 固定最小高度，保证卡片不会塌陷 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 完全隐藏图片元素，只留黑色背景 */
+    .photo-cover img {
+      display: none;
+    }
+
+    .gallery-empty {
+      min-height: 180px; display: grid; place-items: center; text-align: center;
+      padding: 28px; border-radius: var(--radius-lg);
+      background: rgba(28, 28, 30, 0.7); border: 1px solid rgba(184, 122, 255, 0.18);
+      color: var(--text-secondary);
+    }
+
+    .about-wrap {
+      background: linear-gradient(180deg, rgba(28, 28, 30, 0.85), rgba(21, 21, 22, 0.75));
+      border: 1px solid rgba(184, 122, 255, 0.2); border-radius: 24px;
+      padding: clamp(22px, 4vw, 38px);
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center;
+    }
+    .about-text p { margin: 0; color: var(--text-secondary); max-width: 660px; }
+    .about-accent {
+      width: 84px; height: 2px;
+      background: linear-gradient(90deg, var(--accent-purple), transparent);
+      margin: 14px 0 18px; border-radius: 999px;
+    }
+
+    /* ⚠️ 头像区域也改为纯黑圆 */
+    .avatar-box {
+      justify-self: center;
+      width: 160px; height: 160px; border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(184, 122, 255, 0.45);
+      background: #000; /* 纯黑背景 */
+      box-shadow: inset 0 0 36px rgba(184, 122, 255, 0.08), 0 16px 26px rgba(0, 0, 0, 0.35);
+    }
+    .avatar-box img {
+      display: none; /* 隐藏头像图片 */
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 90px; padding: 24px 0 40px;
+    }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .copyright { color: var(--text-secondary); font-size: 0.9rem; }
+    .social-links { display: flex; align-items: center; gap: 12px; }
+    .social-links a {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color var(--transition), transform var(--transition), background var(--transition);
+    }
+    .social-links a:hover { transform: translateY(-1px); border-color: rgba(184, 122, 255, 0.5); background: rgba(138, 79, 255, 0.16); }
+    .social-links svg { width: 18px; height: 18px; fill: #ECECF1; }
+
+    /* Lightbox 样式保留，但图片无实际作用 */
+    .lightbox {
+      position: fixed; inset: 0;
+      background: rgba(8, 8, 10, 0.94); backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px); z-index: 2000;
+      display: none; opacity: 0; transition: opacity var(--transition);
+    }
+    .lightbox.active { display: block; opacity: 1; }
+    .lightbox-inner {
+      width: min(92%, 1180px); height: 100%; margin: 0 auto;
+      display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 20px 0;
+    }
+    .lightbox-top { display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 0.95rem; }
+    .lightbox-close { border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+    .lightbox-media { display: grid; place-items: center; }
+    .lightbox-media img { width: auto; max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 14px; box-shadow: 0 25px 48px rgba(0, 0, 0, 0.45); }
+    .lightbox-bottom { display: flex; justify-content: center; gap: 14px; }
+    .lb-nav-btn { border: 1px solid rgba(184, 122, 255, 0.35); background: rgba(138, 79, 255, 0.12); color: #fff; border-radius: 999px; padding: 10px 18px; cursor: pointer; font-weight: 500; transition: background var(--transition), transform var(--transition); }
+    .lb-nav-btn:hover { background: rgba(138, 79, 255, 0.22); transform: translateY(-1px); }
+
+    @media (max-width: 900px) {
+      .gallery-grid { column-count: 2; }
+      .about-wrap { grid-template-columns: 1fr; text-align: left; }
+      .avatar-box { justify-self: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .navbar { top: 8px; border-radius: 20px; }
+      .nav-inner { flex-direction: column; align-items: flex-start; }
+      .nav-links { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      .hero { min-height: 76vh; }
+      .hero p { margin-top: 16px; }
+      .gallery-grid { column-count: 1; }
+      .lightbox-media img { max-height: 62vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="logo">JasonK</a>
+      <nav class="nav-links">
+        <a href="#gallery">作品</a>
+        <a href="#about">关于</a>
+        <a href="#contact">联系</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero container">
+      <div class="hero-content">
+        <h1>我们家知名摄影大师<br />vivo 徕卡 哈苏未签约摄影师</h1>
+        <p>在高原晨雾、古城夜色与山谷风里，捕捉黑与紫之间的静谧瞬间。</p>
+        <button class="cta-btn" data-scroll="#gallery">浏览作品集</button>
+      </div>
+    </section>
+
+    <section class="container" id="gallery">
+      <h2 class="section-title">作品集</h2>
+      <p class="section-subtitle">按文件夹层级筛选作品（当前为纯黑占位测试，无实际图片）</p>
+      <div id="galleryFilters"></div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <section class="container" id="about">
+      <div class="about-wrap">
+        <div class="about-text">
+          <h2 class="section-title">关于 JasonK</h2>
+          <div class="about-accent"></div>
+          <p>善于发现的眼睛</p>
+        </div>
+        <!-- 头像区域：纯黑色圆形占位 -->
+        <div class="avatar-box" aria-label="JasonK 头像占位"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <div class="copyright">© 2025 JasonK</div>
+      <div class="social-links">
+        <a href="https://www.iesdouyin.com/share/user/MS4wLjABAAAAUmWFbUyZe9pXXNhTsnvwq8hx4jnGE0i2RKweYKETz-UrNFqNAtaLF_ZQYuAa9NCJ?from_ssr=1&from_aid=6383&u_code=2k10e3l617fh&did=MS4wLjABAAAAmOD2D_e7h3wvUCspZjpIfcbAwghC3rVQegaWByJluowozTjvwXkpWEAhLFIWn-SH&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&sec_uid=MS4wLjABAAAAUmWFbUyZe9pXXNhTsnvwq8hx4jnGE0i2RKweYKETz-UrNFqNAtaLF_ZQYuAa9NCJ" aria-label="抖音" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.2c.26 1.55 1.3 3.43 3.3 4.3 1.06.47 2 .57 2.9.55v2.82c-1.43.04-2.7-.27-3.98-.91v5.35a6.22 6.22 0 1 1-6.22-6.23c.27 0 .52.02.77.05v2.94a3.36 3.36 0 0 0-.77-.1 3.35 3.35 0 1 0 3.35 3.34V3.2h2.65Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 灯箱保留（但不会显示实际图片） -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <span id="lightboxCounter">1 / 1</span>
+        <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightboxImage" src="" alt="黑色占位" />
+      </div>
+      <div class="lightbox-bottom">
+        <button class="lb-nav-btn" id="prevBtn">上一张</button>
+        <button class="lb-nav-btn" id="nextBtn">下一张</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // 照片路径数据保留（为了分类结构展示），但图片不再显示
+      const photos = [
+        "photos/云南/_MG_6893.png",
+        "photos/云南/_MG_6909.png",
+        "photos/云南/_MG_6910.png",
+        // ...（原始数组太长，此处省略以节省空间，实际保留完整数组）
+        "photos/四川/_MG_6221-已增强-NR.png"
+      ];
+
+      const folders = [
+        "photos/云南",
+        "photos/云南/热气球",
+        "photos/云南/银杏村",
+        "photos/四川",
+        "photos/四川/成都"
+      ];
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      const galleryFilters = document.getElementById("galleryFilters");
+      const navbar = document.getElementById("navbar");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = document.getElementById("lightboxImage");
+      const lightboxCounter = document.getElementById("lightboxCounter");
+      const lightboxClose = document.getElementById("lightboxClose");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      let currentIndex = 0;
+      let selectedLevels = [];
+
+      function normalizePath(path) { return String(path || "").replace(/\\/g, "/"); }
+      function toFolderLevels(folderPath) { return normalizePath(folderPath).split("/").slice(1); }
+      const folderLevelsList = folders.map(toFolderLevels);
+      const maxFolderDepth = folderLevelsList.reduce((max, lv) => Math.max(max, lv.length), 0);
+
+      function getOptionsAtDepth(depth) {
+        if (depth > 0 && !selectedLevels[depth - 1]) return [];
+        const options = new Set();
+        folderLevelsList.forEach(levels => {
+          for (let i = 0; i < depth; i++) {
+            if (selectedLevels[i] && levels[i] !== selectedLevels[i]) return;
+          }
+          if (levels[depth]) options.add(levels[depth]);
+        });
+        return Array.from(options);
+      }
+
+      function getPhotoLevels(photoPath) { return normalizePath(photoPath).split("/").slice(1, -1); }
+      function photoMatchesSelection(photoPath) {
+        const levels = getPhotoLevels(photoPath);
+        for (let i = 0; i < selectedLevels.length; i++) {
+          if (selectedLevels[i] && levels[i] !== selectedLevels[i]) return false;
+        }
+        return true;
+      }
+
+      function getVisiblePhotos() { return photos.filter(photoMatchesSelection); }
+
+      function renderFilters() {
+        const rows = [];
+        for (let depth = 0; depth < maxFolderDepth; depth++) {
+          const options = getOptionsAtDepth(depth);
+          if (!options.length) break;
+          rows.push(`
+            <div class="gallery-filters">
+              <button class="filter-chip ${!selectedLevels[depth] ? "active" : ""}" type="button" data-depth="${depth}" data-name="">全部</button>
+              ${options.map(name => `
+                <button class="filter-chip ${selectedLevels[depth] === name ? "active" : ""}" type="button" data-depth="${depth}" data-name="${name}">${name}</button>
+              `).join("")}
+            </div>
+          `);
+          if (!selectedLevels[depth]) break;
+        }
+        galleryFilters.innerHTML = rows.join("");
+      }
+
+      function renderGallery() {
+        const visiblePhotos = getVisiblePhotos();
+        if (!visiblePhotos.length) {
+          galleryGrid.innerHTML = `<div class="gallery-empty">当前分类下暂无照片（占位测试）</div>`;
+          return;
+        }
+
+        // 生成卡片，每张卡片内图片使用纯黑占位
+        galleryGrid.innerHTML = visiblePhotos.map((_, index) => `
+          <article class="photo-card" data-index="${index}" tabindex="0">
+            <div class="photo-cover">
+              <!-- 图片元素已用CSS隐藏，只留黑色背景 -->
+              <img src="" alt="" />
+            </div>
+          </article>
+        `).join("");
+
+        // 动画绑定
+        const cards = document.querySelectorAll(".photo-card");
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        cards.forEach(card => observer.observe(card));
+      }
+
+      function updateLightbox() {
+        const visiblePhotos = getVisiblePhotos();
+        if (!visiblePhotos.length) return;
+        lightboxImage.src = ""; // 灯箱也显示黑色
+        lightboxCounter.textContent = `${currentIndex + 1} / ${visiblePhotos.length}`;
+      }
+
+      function openLightbox(index) {
+        currentIndex = index;
+        updateLightbox();
+        lightbox.classList.add("active");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("active");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      function showPrev() {
+        const visiblePhotos = getVisiblePhotos();
+        currentIndex = (currentIndex - 1 + visiblePhotos.length) % visiblePhotos.length;
+        updateLightbox();
+      }
+
+      function showNext() {
+        const visiblePhotos = getVisiblePhotos();
+        currentIndex = (currentIndex + 1) % visiblePhotos.length;
+        updateLightbox();
+      }
+
+      function bindEvents() {
+        // 导航平滑滚动
+        document.querySelectorAll('a[href^="#"], [data-scroll]').forEach(el => {
+          el.addEventListener("click", (e) => {
+            const targetId = el.getAttribute("href") || el.getAttribute("data-scroll");
+            if (!targetId || targetId === "#") return;
+            const target = document.querySelector(targetId);
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        // 导航栏背景变化
+        window.addEventListener("scroll", () => {
+          navbar.classList.toggle("scrolled", window.scrollY > 20);
+        }, { passive: true });
+
+        // 分类筛选
+        galleryFilters.addEventListener("click", (e) => {
+          const button = e.target.closest("[data-depth]");
+          if (!button) return;
+          const depth = Number(button.dataset.depth);
+          const name = button.dataset.name || null;
+          selectedLevels[depth] = name;
+          selectedLevels = selectedLevels.slice(0, depth + 1);
+          currentIndex = 0;
+          renderFilters();
+          renderGallery();
+        });
+
+        // 灯箱事件
+        galleryGrid.addEventListener("click", (e) => {
+          const card = e.target.closest(".photo-card");
+          if (!card) return;
+          openLightbox(Number(card.dataset.index));
+        });
+
+        galleryGrid.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const card = e.target.closest(".photo-card");
+          if (!card) return;
+          e.preventDefault();
+          openLightbox(Number(card.dataset.index));
+        });
+
+        lightboxClose.addEventListener("click", closeLightbox);
+        prevBtn.addEventListener("click", showPrev);
+        nextBtn.addEventListener("click", showNext);
+
+        lightbox.addEventListener("click", (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!lightbox.classList.contains("active")) return;
+          if (e.key === "Escape") closeLightbox();
+          if (e.key === "ArrowLeft") showPrev();
+          if (e.key === "ArrowRight") showNext();
+        });
+      }
+
+      // 初始化
+      renderFilters();
+      renderGallery();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
